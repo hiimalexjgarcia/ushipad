@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+  <title>ushipad</title>
+  <link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+  <header>
+    <div class="titles">
+      <h1>ushipad</h1>
+      <p class="hint">Double-click (or double-tap) a cell to edit it. Drag an edge to resize, or a corner to resize both.</p>
+    </div>
+    <div class="grid-controls">
+      <select id="grid-select" title="Choose grid"></select>
+      <input type="text" id="name-input" class="name-input" style="display:none" />
+      <button type="button" id="new-grid">+ New</button>
+      <button type="button" id="rename-grid">Rename</button>
+      <button type="button" id="delete-grid">Delete</button>
+      <button type="button" id="export-grid">Export</button>
+      <button type="button" id="import-grid">Import</button>
+      <input type="file" id="import-file-input" accept="application/json,.json" style="display:none" />
+      <button type="button" id="reset">Reset sizes</button>
+    </div>
+  </header>
+
+  <div class="grid-wrapper">
+    <div id="grid"></div>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

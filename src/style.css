@@ -1,0 +1,251 @@
+:root {
+  --border: #d0d5dd;
+  --accent: #4f46e5;
+  --bg: #f7f8fb;
+  --cell-bg: #ffffff;
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+body {
+  display: flex;
+  flex-direction: column;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+}
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px;
+  background: white;
+  border-bottom: 1px solid var(--border);
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  position: relative;
+  z-index: 10;
+}
+header .titles {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+h1 {
+  font-size: 16px;
+  font-weight: 600;
+  color: #222;
+  margin: 0;
+}
+p.hint {
+  margin: 0;
+  font-size: 12px;
+  color: #888;
+}
+.grid-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+}
+select#grid-select {
+  padding: 6px 10px;
+  font-size: 13px;
+  border: 1px solid var(--border);
+  background: white;
+  border-radius: 6px;
+  color: #333;
+  max-width: 180px;
+  touch-action: manipulation;
+}
+input#name-input {
+  padding: 6px 10px;
+  font-size: 13px;
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  color: #333;
+  max-width: 180px;
+  outline: none;
+}
+.grid-controls button {
+  padding: 6px 14px;
+  font-size: 13px;
+  border: 1px solid var(--border);
+  background: white;
+  border-radius: 6px;
+  cursor: pointer;
+  color: #444;
+  flex: 0 0 auto;
+  white-space: nowrap;
+  touch-action: manipulation;
+}
+.grid-controls button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.grid-controls button:disabled:hover {
+  border-color: var(--border);
+  color: #444;
+}
+.grid-controls button:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.grid-controls button#delete-grid:hover {
+  border-color: #dc2626;
+  color: #dc2626;
+}
+.grid-wrapper {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 12px;
+}
+#grid {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+  background: var(--cell-bg);
+}
+/* a cell is a container: a fixed header on top, a scrollable editable body below */
+.cell {
+  background: var(--cell-bg);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  cursor: default;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+}
+.cell:focus-within {
+  background: #f0f0ff;
+  box-shadow: inset 0 0 0 2px var(--accent);
+  z-index: 1;
+  position: relative;
+}
+.cell-header {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #555;
+  background: #eef0f6;
+  border-bottom: 1px solid var(--border);
+  user-select: none;
+  -webkit-user-select: none;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.cell-header .shape-icon {
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+}
+.cell-header .header-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cell:focus-within .cell-header {
+  color: var(--accent);
+}
+.cell-body {
+  padding: 8px 10px;
+  outline: none;
+  overflow: auto;
+  font-size: 14px;
+  color: #222;
+  display: block;
+  min-width: 0;
+  min-height: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+  line-height: 1.4;
+}
+.cell-body[contenteditable="true"] {
+  cursor: text;
+  touch-action: auto;
+}
+/* column resize handles — occupy their own narrow grid track between two cell columns */
+.col-handle {
+  background: var(--border);
+  cursor: col-resize;
+  touch-action: none;
+  transform: translateZ(0);
+}
+.col-handle:hover, .col-handle.active {
+  background: var(--accent);
+}
+/* row resize handles — occupy their own narrow grid track between two cell rows */
+.row-handle {
+  background: var(--border);
+  cursor: row-resize;
+  touch-action: none;
+  transform: translateZ(0);
+}
+.row-handle:hover, .row-handle.active {
+  background: var(--accent);
+}
+/* corner handles — sit where a column and row handle intersect, dragging both at once */
+.corner-handle {
+  background: var(--border);
+  cursor: nwse-resize;
+  touch-action: none;
+  transform: translateZ(0);
+}
+.corner-handle:hover, .corner-handle.active {
+  background: var(--accent);
+}
+
+/* ---------- mobile / tablet / touch ---------- */
+@media (pointer: coarse) {
+  /* keep editable text at 16px so iOS Safari doesn't auto-zoom the page on focus */
+  .cell-body { font-size: 16px; }
+  .cell-header { font-size: 12px; }
+  input#name-input { font-size: 16px; }
+  /* larger tap targets on touch devices, per common ~44px minimum guidance */
+  .grid-controls button {
+    padding: 10px 16px;
+    font-size: 14px;
+  }
+  select#grid-select {
+    padding: 10px 12px;
+    font-size: 14px;
+  }
+}
+
+@media (max-width: 640px) {
+  header {
+    padding: 8px 10px;
+    gap: 8px;
+  }
+  h1 { font-size: 15px; }
+  p.hint { display: none; }
+  .grid-controls {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    max-width: 100%;
+    padding-bottom: 2px;
+  }
+  select#grid-select,
+  input#name-input {
+    max-width: 120px;
+  }
+  .grid-wrapper { padding: 8px; }
+}
