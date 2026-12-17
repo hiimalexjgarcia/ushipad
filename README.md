@@ -49,7 +49,13 @@ Run `npm run build`; static files are written to `dist/`.
 index.html          # Vite entry
 vite.config.js
 src/
-  main.js           # App logic
+  main.js           # Entry: imports styles and starts the app
+  app.js            # Orchestration: state, persistence, grid management, controls
+  config.js         # Constants (grid size, region labels/shapes, storage keys)
+  utils.js          # Pure helpers (state defaults, ids, text formatting)
+  storage.js        # Storage backends + serialized JSON read/write
+  grid-view.js      # Grid DOM, cell editing, pointer-based resizing
+  ui.js             # Toast, help popover, new-grid input, delete confirm
   style.css         # Styles
 ```
 
