@@ -6,7 +6,7 @@ A small, single-page 3×3 resizable grid (Vite). Each cell has a USHIN-style hea
 
 - 3×3 grid with resizable columns/rows (drag edges and corners), touch/pointer support
 - Double-click (or double-tap) a cell to edit; edits auto-save (debounced)
-- Multiple grids: create, rename, switch, delete (keeps ≥1 grid)
+- Multiple grids: create, switch, delete (keeps ≥1 grid)
 - Export/import grids as JSON (`resizable-grid-export`, v1)
 - USHIN region headers + icons (FACTS, MERITS, PEOPLE, THOUGHTS, FOCUS, ACTIONS, FEELINGS, NEEDS, TOPICS)
 - Persists data via `window.storage` when available (e.g. Claude.ai artifact host), otherwise `localStorage`, otherwise in-memory only (no persistence)

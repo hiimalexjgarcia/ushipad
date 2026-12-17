@@ -486,59 +486,46 @@ import './style.css';
     writeJSON(CURRENT_KEY, id); // background
   });
 
-  // ---- inline name input (used for both "new" and "rename", avoids blocked prompt()) ----
+  // ---- inline name input for new grids (avoids blocked prompt()) ----
   const nameInput = document.getElementById('name-input');
   const newBtn = document.getElementById('new-grid');
-  const renameBtn = document.getElementById('rename-grid');
   const deleteBtn = document.getElementById('delete-grid');
-  let nameMode = null; // 'new' | 'rename'
+  let creatingGrid = false;
 
-  function showNameInput(mode, prefill) {
-    nameMode = mode;
+  function showNameInput(prefill) {
+    creatingGrid = true;
     nameInput.value = prefill;
     nameInput.style.display = '';
     selectEl.style.display = 'none';
     newBtn.style.display = 'none';
-    renameBtn.style.display = 'none';
     nameInput.focus();
     nameInput.select();
   }
 
   function hideNameInput() {
-    nameMode = null;
+    creatingGrid = false;
     nameInput.style.display = 'none';
     selectEl.style.display = '';
     newBtn.style.display = '';
-    renameBtn.style.display = '';
   }
 
   async function commitNameInput() {
-    const mode = nameMode;
     const value = nameInput.value.trim();
     hideNameInput();
-    if (!mode || !value) return;
+    if (!value) return;
 
-    if (mode === 'new') {
-      const outgoingId = currentGridId;
-      clearTimeout(saveTimer);
-      if (outgoingId) writeJSON(stateKey(outgoingId), { colFr, rowFr, cellText }); // background
+    const outgoingId = currentGridId;
+    clearTimeout(saveTimer);
+    if (outgoingId) writeJSON(stateKey(outgoingId), { colFr, rowFr, cellText }); // background
 
-      const id = newId();
-      const state = defaultState();
-      gridList.push({ id, name: value });
-      renderGrid(id, state); // instant — no read needed, we already know the fresh state
+    const id = newId();
+    const state = defaultState();
+    gridList.push({ id, name: value });
+    renderGrid(id, state); // instant — no read needed, we already know the fresh state
 
-      writeJSON(LIST_KEY, gridList); // background
-      writeJSON(stateKey(id), state); // background
-      writeJSON(CURRENT_KEY, id); // background
-    } else if (mode === 'rename') {
-      const entry = gridList.find(g => g.id === currentGridId);
-      if (entry) {
-        entry.name = value;
-        refreshSelect(); // instant
-        writeJSON(LIST_KEY, gridList); // background
-      }
-    }
+    writeJSON(LIST_KEY, gridList); // background
+    writeJSON(stateKey(id), state); // background
+    writeJSON(CURRENT_KEY, id); // background
   }
 
   nameInput.addEventListener('keydown', (e) => {
@@ -551,7 +538,7 @@ import './style.css';
     }
   });
   nameInput.addEventListener('blur', () => {
-    if (nameMode) hideNameInput();
+    if (creatingGrid) hideNameInput();
   });
 
   const helpBtn = document.getElementById('help-btn');
@@ -577,12 +564,7 @@ import './style.css';
   }
 
   newBtn.addEventListener('click', () => {
-    showNameInput('new', `Grid ${gridList.length + 1}`);
-  });
-
-  renameBtn.addEventListener('click', () => {
-    const entry = gridList.find(g => g.id === currentGridId);
-    if (entry) showNameInput('rename', entry.name);
+    showNameInput(`Grid ${gridList.length + 1}`);
   });
 
   // ---- delete (click once to arm, click again within 3s to confirm) ----
