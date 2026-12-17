@@ -536,6 +536,28 @@ import './style.css';
     if (nameMode) hideNameInput();
   });
 
+  const helpBtn = document.getElementById('help-btn');
+  if (helpBtn) {
+    const helpPopover = document.createElement('div');
+    helpPopover.className = 'help-popover';
+    helpPopover.id = 'help-popover';
+    helpPopover.hidden = true;
+    helpPopover.innerHTML = '<p><strong>Edit:</strong> double-click (or double-tap) a cell.</p><p><strong>Resize:</strong> drag a border between cells, or a corner to resize both.</p><p><strong>Tips:</strong> use Reset sizes to restore layout. Export/import JSON to back up grids.</p>';
+    helpBtn.parentElement.style.position = 'relative';
+    helpBtn.parentElement.appendChild(helpPopover);
+    helpBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const isOpen = !helpPopover.hidden;
+      helpPopover.hidden = isOpen;
+    });
+    document.addEventListener('click', () => {
+      helpPopover.hidden = true;
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') helpPopover.hidden = true;
+    });
+  }
+
   newBtn.addEventListener('click', () => {
     showNameInput('new', `Grid ${gridList.length + 1}`);
   });
@@ -545,18 +567,26 @@ import './style.css';
     if (entry) showNameInput('rename', entry.name);
   });
 
-  // ---- delete (click once to arm, click again within 3s to confirm — avoids blocked confirm()) ----
+  // ---- delete (click once to arm, click again within 3s to confirm) ----
   let deleteArmed = false;
   let deleteArmTimer = null;
 
   function updateDeleteButtonState() {
     deleteBtn.disabled = gridList.length <= 1;
+    if (deleteBtn.disabled) {
+      deleteBtn.style.background = '';
+      deleteBtn.style.borderColor = '';
+      deleteBtn.style.color = '';
+    }
   }
 
   function disarmDelete() {
     deleteArmed = false;
     clearTimeout(deleteArmTimer);
     deleteBtn.textContent = 'Delete';
+    deleteBtn.style.background = '';
+    deleteBtn.style.borderColor = '';
+    deleteBtn.style.color = '';
   }
 
   deleteBtn.addEventListener('click', async () => {
@@ -565,6 +595,9 @@ import './style.css';
     if (!deleteArmed) {
       deleteArmed = true;
       deleteBtn.textContent = 'Confirm delete?';
+      deleteBtn.style.background = '#dc2626';
+      deleteBtn.style.borderColor = '#dc2626';
+      deleteBtn.style.color = '#fff';
       clearTimeout(deleteArmTimer);
       deleteArmTimer = setTimeout(disarmDelete, 3000);
       return;
@@ -584,20 +617,32 @@ import './style.css';
     writeJSON(CURRENT_KEY, nextId); // background
   });
 
-  // ---- transient status message (replaces blocked alert()) ----
+  // ---- transient status message (toast) ----
   let statusTimer = null;
-  function showStatus(message, isError) {
-    let statusEl = document.getElementById('io-status');
-    if (!statusEl) {
-      statusEl = document.createElement('p');
-      statusEl.id = 'io-status';
-      statusEl.className = 'hint';
-      document.querySelector('header .titles').appendChild(statusEl);
+  function ensureToast() {
+    let toast = document.getElementById('app-toast');
+    if (!toast) {
+      toast = document.createElement('div');
+      toast.id = 'app-toast';
+      toast.className = 'toast';
+      toast.setAttribute('role', 'status');
+      toast.setAttribute('aria-live', 'polite');
+      document.body.appendChild(toast);
     }
-    statusEl.style.color = isError ? '#dc2626' : '#16a34a';
-    statusEl.textContent = message;
+    return toast;
+  }
+  function showStatus(message, isError) {
+    const toast = ensureToast();
+    toast.textContent = message;
+    toast.classList.remove('is-success', 'is-error', 'is-visible');
+    toast.classList.add(isError ? 'is-error' : 'is-success');
+    // force reflow so transition can restart
+    void toast.offsetWidth;
+    toast.classList.add('is-visible');
     clearTimeout(statusTimer);
-    statusTimer = setTimeout(() => { statusEl.textContent = ''; }, 4000);
+    statusTimer = setTimeout(() => {
+      toast.classList.remove('is-visible');
+    }, 2800);
   }
 
   // ---- export current grid to a downloadable .json file ----
