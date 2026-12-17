@@ -30,10 +30,28 @@ import './style.css';
   const APP_NAME = 'ushipad';
   const FOCUS_INDEX = CELL_HEADERS.indexOf('FOCUS');
   const FOCUS_KEY = `${Math.floor(FOCUS_INDEX / COLS)}-${FOCUS_INDEX % COLS}`; // "row-col" cellText key
+  function focusNameFromText(text) {
+    const oneLine = (text || '').replace(/\s+/g, ' ').trim();
+    if (!oneLine) return '';
+    const maxLen = 40;
+    return oneLine.length > maxLen ? oneLine.slice(0, maxLen - 1).trimEnd() + '…' : oneLine;
+  }
+  function syncGridNameFromFocus() {
+    if (!currentGridId) return;
+    const entry = gridList.find(g => g.id === currentGridId);
+    if (!entry) return;
+    const nextName = focusNameFromText(cellText[FOCUS_KEY] || '');
+    const newName = nextName || 'Untitled grid';
+    if (entry.name === newName) return;
+    entry.name = newName;
+    refreshSelect();
+    writeJSON(LIST_KEY, gridList);
+  }
   function updateWindowTitle(text) {
     const focus = (text === undefined ? cellText[FOCUS_KEY] : text) || '';
     const oneLine = focus.replace(/\s+/g, ' ').trim();
     document.title = oneLine ? `${oneLine} | ${APP_NAME}` : APP_NAME;
+    syncGridNameFromFocus();
   }
 
   // wider drag targets on touch devices, where a finger is far less precise than a mouse
